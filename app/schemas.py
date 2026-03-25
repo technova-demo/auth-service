@@ -18,3 +18,13 @@ class SignUpRequest(BaseModel):
 class UserRead(BaseModel):
     id: int
     email: str
+
+
+class LoginRequest(BaseModel):
+    email: Email
+    password: Annotated[str, StringConstraints(max_length=200)]
+
+
+class AccessToken(BaseModel):
+    access_token: str
+    token_type: str = "bearer"

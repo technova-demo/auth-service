@@ -6,9 +6,12 @@ from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
+from app.config import Settings, get_settings
 from app.database import get_session
 from app.main import app
 from app.models import Base
+
+TEST_SETTINGS = Settings(_env_file=None, jwt_secret="a-test-secret-that-is-at-least-32-bytes")
 
 
 @pytest.fixture
@@ -28,5 +31,6 @@ def client(engine: Engine) -> Iterator[TestClient]:
             yield session
 
     app.dependency_overrides[get_session] = get_test_session
+    app.dependency_overrides[get_settings] = lambda: TEST_SETTINGS
     yield TestClient(app)
     app.dependency_overrides.clear()
