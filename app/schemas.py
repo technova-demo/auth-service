@@ -25,6 +25,7 @@ class LoginRequest(BaseModel):
     password: Annotated[str, StringConstraints(max_length=200)]
 
 
-class AccessToken(BaseModel):
+class Tokens(BaseModel):
     access_token: str
+    refresh_token: str
     token_type: str = "bearer"

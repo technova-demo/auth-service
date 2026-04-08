@@ -10,14 +10,15 @@ def sign_up(client: TestClient) -> None:
     client.post("/users", json={"email": "asha@example.com", "password": PASSWORD})
 
 
-def test_login_returns_an_access_token_for_the_user(client: TestClient) -> None:
+def test_login_returns_tokens_for_the_user(client: TestClient) -> None:
     sign_up(client)
 
     response = client.post("/login", json={"email": "asha@example.com", "password": PASSWORD})
-    access_token = response.json()["access_token"]
-    me = client.get("/users/me", headers={"Authorization": f"Bearer {access_token}"})
+    tokens = response.json()
+    me = client.get("/users/me", headers={"Authorization": f"Bearer {tokens['access_token']}"})
 
     assert response.status_code == 200
+    assert set(tokens) == {"access_token", "refresh_token", "token_type"}
     assert me.json() == {"id": 1, "email": "asha@example.com"}
 
 
