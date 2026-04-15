@@ -7,12 +7,12 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from redis import Redis
 from sqlalchemy.orm import Session
 
-from app import login, users
+from app import login, refresh_tokens, users
 from app.config import Settings, get_settings
 from app.database import get_engine, get_session
 from app.models import Base
 from app.redis_client import get_redis
-from app.schemas import LoginRequest, SignUpRequest, Tokens, UserRead
+from app.schemas import LoginRequest, RefreshRequest, SignUpRequest, Tokens, UserRead
 from app.tokens import InvalidAccessToken, read_user_id
 
 
@@ -70,3 +70,18 @@ def log_in(
         return login.log_in(session, redis, settings, request)
     except login.LoginFailed:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong email or password") from None
+
+
+@app.post("/token/refresh")
+def refresh(
+    request: RefreshRequest, redis: RedisDependency, settings: SettingsDependency
+) -> Tokens:
+    try:
+        return refresh_tokens.rotate(redis, settings, request.refresh_token)
+    except refresh_tokens.RefreshTokenUnknown:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Unknown refresh token") from None
+
+
+@app.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def log_out(request: RefreshRequest, redis: RedisDependency) -> None:
+    refresh_tokens.revoke(redis, request.refresh_token)
