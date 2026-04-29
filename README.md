@@ -7,9 +7,23 @@ Logs users in to TechNova's services and issues the access tokens those services
 
 ## Run it
 
-Start PostgreSQL 16 and name it in `DATABASE_URL`, then:
+Copy `.env.example` to `.env` and set `JWT_SECRET`. Then, with Docker:
+
+```bash
+docker compose up --build
+```
+
+Without Docker, start PostgreSQL 16 and Redis 7, then:
 
 ```bash
 uv sync
 uv run uvicorn app.main:app --reload
+```
+
+## Test it
+
+The tests use SQLite in memory and fakeredis, so they need no servers.
+
+```bash
+uv run pytest
 ```
