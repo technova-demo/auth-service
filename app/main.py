@@ -68,6 +68,12 @@ def log_in(
 ) -> Tokens:
     try:
         return login.log_in(session, redis, settings, request)
+    except login.LoginLocked as error:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Too many failed logins",
+            headers={"Retry-After": str(error.retry_after_seconds)},
+        ) from None
     except login.LoginFailed:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong email or password") from None
 
