@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app import login_attempts, refresh_tokens, users
 from app.config import Settings
-from app.passwords import verify_password
+from app.passwords import hash_password, needs_rehash, verify_password
 from app.schemas import LoginRequest, Tokens
 
 
@@ -28,4 +28,7 @@ def log_in(session: Session, redis: Redis, settings: Settings, request: LoginReq
         login_attempts.record_failure(redis, settings, request.email)
         raise LoginFailed(request.email)
     login_attempts.clear(redis, request.email)
+    if needs_rehash(user.password_hash):
+        user.password_hash = hash_password(request.password)
+        session.commit()
     return refresh_tokens.issue_tokens(redis, settings, user.id)
