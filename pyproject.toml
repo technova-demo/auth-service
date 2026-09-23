@@ -1,6 +1,6 @@
 [project]
 name = "auth-service"
-version = "1.0.0"
+version = "1.1.0"
 description = "Logs users in to TechNova's services and issues their access tokens"
 requires-python = ">=3.12"
 dependencies = [

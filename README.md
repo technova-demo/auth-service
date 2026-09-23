@@ -18,11 +18,14 @@ Logs users in to TechNova's services and issues the access tokens those services
 
 ## How login works
 
-- Passwords are stored as Argon2id hashes, at 19 MiB and 2 passes.
+- Passwords are stored as Argon2id hashes made with the low-memory profile of RFC 9106. A hash
+  made with older parameters is upgraded at its user's next login.
 - An access token is a JWT signed with HS256 that lasts 15 minutes. Send it as
   `Authorization: Bearer <token>`.
 - A refresh token lasts 14 days and works once: `POST /token/refresh` returns a new pair. Redis
   keeps only a SHA-256 hash of each refresh token.
+- After 5 failed logins within 15 minutes, logins for that email are refused for 15 minutes with
+  `429` and a `Retry-After` header.
 
 ## Status
 
@@ -30,6 +33,8 @@ Logs users in to TechNova's services and issues the access tokens those services
 - [x] Login with JWT access tokens
 - [x] Refresh tokens and logout
 - [x] Docker files for local runs
+- [x] Lockout after repeated failed logins
+- [x] Higher Argon2 cost, with rehashing at login
 
 ## Run it
 
